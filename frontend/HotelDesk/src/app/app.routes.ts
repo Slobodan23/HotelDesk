@@ -21,6 +21,17 @@ export const routes: Routes = [
         canActivate: [samoGost],
         loadComponent: () => import('./components/registracija/registracija').then((m) => m.Registracija),
         title: 'Napravi nalog | HotelDesk'
+      },
+      {
+        path: 'hoteli/:id',
+        loadComponent: () => import('./components/hotel/hotel').then((m) => m.Hotel),
+        title: 'Hotel | HotelDesk'
+      },
+      {
+        path: 'moje-rezervacije',
+        canActivate: [samoPrijavljen, samoUloga('GOST')],
+        loadComponent: () => import('./components/moje-rezervacije/moje-rezervacije').then((m) => m.MojeRezervacije),
+        title: 'Moje rezervacije | HotelDesk'
       }
     ]
   },
@@ -34,11 +45,11 @@ export const routes: Routes = [
         canActivate: [samoUloga('ZAPOSLENI', 'RECEPCIONER')],
         loadComponent: () => import('./components/desk/recepcija/recepcija').then((m) => m.Recepcija),
         title: 'FrontDesk | HotelDesk',
-        data: { naslov: 'FrontDesk', sekcije: [{ id: 'pregled', naziv: 'Pregled dana' }, { id: 'dolasci', naziv: 'Dolasci' }, { id: 'odlasci', naziv: 'Odlasci' }] }
+        data: { naslov: 'FrontDesk', sekcije: [{ id: 'pregled', naziv: 'Pregled dana' }, { id: 'dolasci', naziv: 'Dolasci' }, { id: 'odlasci', naziv: 'Odlasci' }, { id: 'tiketi', naziv: 'Tiketi' }] }
       },
       {
         path: 'ciscenje',
-        canActivate: [samoUloga('ZAPOSLENI', 'CISTAC')],
+        canActivate: [samoUloga('ZAPOSLENI', 'CISTAC', 'MAJSTOR')],
         loadComponent: () => import('./components/desk/ciscenje/ciscenje').then((m) => m.Ciscenje),
         title: 'StaffDesk | HotelDesk',
         data: { naslov: 'StaffDesk', sekcije: [{ id: 'pregled', naziv: 'Stanje soba' }, { id: 'sobe', naziv: 'U pripremi' }, { id: 'tiketi', naziv: 'Moji tiketi' }] }

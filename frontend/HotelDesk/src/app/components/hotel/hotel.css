@@ -1,0 +1,267 @@
+.hotel-strana {
+  padding: calc(var(--nav) + var(--s-7)) 0 var(--s-9);
+}
+
+.hotel-glava {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-7);
+  align-items: start;
+}
+
+.hotel-nazad {
+  display: inline-block;
+  margin-bottom: var(--s-4);
+}
+
+.hotel-zvezdice {
+  margin: 0;
+  color: var(--p-accent);
+  letter-spacing: 3px;
+}
+
+.hotel-glava h1 {
+  margin: var(--s-2) 0 0;
+  font-size: clamp(32px, 2.6vw + 12px, 52px);
+}
+
+.hotel-adresa,
+.hotel-opis,
+.hotel-ocena {
+  margin: var(--s-3) 0 0;
+  color: var(--p-muted);
+}
+
+.hotel-opis {
+  color: var(--p-ink);
+  max-width: 56ch;
+}
+
+.hotel-ocena__broj {
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--p-ink);
+  color: var(--p-bg);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.hotel-slika {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--r-lg);
+}
+
+.hotel-blok {
+  margin-top: var(--s-8);
+}
+
+.hotel-blok h2 {
+  margin: 0 0 var(--s-5);
+  font-size: 30px;
+}
+
+.hotel-pretraga {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  border-radius: var(--r-md);
+  background: #fff;
+  border: 1px solid rgba(42, 45, 52, 0.12);
+}
+
+.hotel-polje {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  font-size: var(--t-small);
+  font-weight: 500;
+}
+
+.hotel-polje input,
+.hotel-polje select {
+  height: 44px;
+  padding: 0 var(--s-3);
+  border: 1px solid rgba(42, 45, 52, 0.2);
+  border-radius: var(--r-sm);
+  background: #fff;
+  color: var(--p-ink);
+  font: 400 16px/1 var(--font-text);
+}
+
+.hotel-polje--malo input {
+  width: 120px;
+}
+
+.hotel-greska {
+  margin: var(--s-3) 0 0;
+  color: color-mix(in oklab, #d92d20 75%, var(--p-ink));
+  font-weight: 500;
+}
+
+.hotel-prazno {
+  margin: var(--s-5) 0 0;
+  color: var(--p-muted);
+}
+
+.hotel-sobe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  margin: var(--s-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hotel-soba {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--s-5);
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid rgba(42, 45, 52, 0.12);
+  border-radius: var(--r-md);
+  background: #fff;
+}
+
+.hotel-soba--izabrana {
+  border-color: var(--p-action);
+  box-shadow: 0 0 0 1px var(--p-action);
+}
+
+.hotel-soba p {
+  margin: 0;
+}
+
+.hotel-soba__tip {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.hotel-soba__opis {
+  font-size: var(--t-small);
+  color: var(--p-muted);
+}
+
+.hotel-soba__cena {
+  text-align: right;
+}
+
+.hotel-soba__ukupno {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.hotel-rezervacija {
+  padding: var(--s-6);
+  border-radius: var(--r-lg);
+  background: #fff;
+  border: 1px solid rgba(42, 45, 52, 0.12);
+  scroll-margin-top: calc(var(--nav) + var(--s-4));
+}
+
+.hotel-rezime {
+  margin: 0 0 var(--s-5);
+}
+
+.hotel-prijava p {
+  margin: 0 0 var(--s-4);
+}
+
+.hotel-forma {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-5);
+}
+
+.hotel-placanje {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.hotel-placanje legend {
+  margin-bottom: var(--s-3);
+  font-weight: 500;
+}
+
+.hotel-izbor {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  cursor: pointer;
+}
+
+.hotel-izbor input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+}
+
+.hotel-kartica {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+}
+
+.hotel-recenzije {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hotel-recenzije li {
+  padding: var(--s-5);
+  border-radius: var(--r-md);
+  background: #fff;
+  border: 1px solid rgba(42, 45, 52, 0.12);
+}
+
+.hotel-recenzije p {
+  margin: 0;
+}
+
+.hotel-recenzija__glava {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-bottom: var(--s-3) !important;
+  font-weight: 500;
+}
+
+.hotel-poruka {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-5);
+}
+
+@media (max-width: 1023px) {
+  .hotel-glava {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .hotel-soba {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hotel-soba__cena {
+    text-align: left;
+  }
+}

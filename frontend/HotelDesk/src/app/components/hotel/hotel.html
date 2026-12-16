@@ -1,0 +1,170 @@
+<main id="top" class="hotel-strana">
+  <div class="wrap">
+    @if (greska()) {
+      <div class="hotel-poruka">
+        <h1>{{ greska() }}</h1>
+        <a class="btn btn--primary" routerLink="/" fragment="pretraga">Nazad na pretragu</a>
+      </div>
+    } @else if (hotel(); as h) {
+      <div class="hotel-glava">
+        <div class="hotel-glava__tekst">
+          <a class="link hotel-nazad" routerLink="/" fragment="pretraga">← Svi hoteli</a>
+          <p class="hotel-zvezdice" [attr.aria-label]="h.brojZvezdica + ' zvezdice'">{{ '★'.repeat(h.brojZvezdica ?? 0) }}</p>
+          <h1>{{ h.naziv }}</h1>
+          <p class="hotel-adresa">{{ h.adresa.ulica }} {{ h.adresa.broj }}, {{ h.adresa.gradNaziv }}, {{ h.adresa.drzavaNaziv }}</p>
+          @if (h.opis) {
+            <p class="hotel-opis">{{ h.opis }}</p>
+          }
+          <p class="hotel-ocena">
+            @if (h.prosecnaOcena != null) {
+              <span class="hotel-ocena__broj">{{ h.prosecnaOcena }}</span> od 10 · {{ recenzije().length }} recenzija
+            } @else {
+              Još nema recenzija
+            }
+          </p>
+        </div>
+        @if (slika(); as s) {
+          <img class="hotel-slika" [src]="s.src" [attr.srcset]="s.srcset" sizes="(max-width: 1023px) 100vw, 50vw" [alt]="s.alt">
+        }
+      </div>
+
+      <section class="hotel-blok" aria-labelledby="sobe-h">
+        <h2 id="sobe-h">Slobodne sobe</h2>
+        <form class="hotel-pretraga" [formGroup]="pretraga" (ngSubmit)="traziSobe()" novalidate>
+          <label class="hotel-polje">
+            <span>Dolazak</span>
+            <input type="date" formControlName="dolazak" [min]="danas" (change)="promenaDolaska()">
+          </label>
+          <label class="hotel-polje">
+            <span>Odlazak</span>
+            <input type="date" formControlName="odlazak" [min]="minOdlazak()">
+          </label>
+          <label class="hotel-polje">
+            <span>Gosti</span>
+            <input type="number" inputmode="numeric" min="1" max="8" formControlName="gosti">
+          </label>
+          <button type="submit" class="btn btn--primary" [disabled]="trazi()">{{ trazi() ? 'Tražim' : 'Prikaži slobodne sobe' }}</button>
+        </form>
+        @if (greskaPretrage()) {
+          <p class="hotel-greska" role="alert">{{ greskaPretrage() }}</p>
+        }
+
+        @if (sobe(); as lista) {
+          @if (lista.length === 0) {
+            <p class="hotel-prazno">Za ove datume nema slobodne sobe za {{ pretraga.controls.gosti.value }} gostiju. Probaj druge datume.</p>
+          } @else {
+            <ul class="hotel-sobe">
+              @for (s of lista; track s.id) {
+                <li class="hotel-soba" [class.hotel-soba--izabrana]="izabrana()?.id === s.id">
+                  <div>
+                    <p class="hotel-soba__tip">{{ s.tipSobe }}</p>
+                    <p class="hotel-soba__opis">Do {{ s.maxGostiju }} gostiju · {{ s.sprat }}. sprat · soba {{ s.brojSobe }}</p>
+                  </div>
+                  <div class="hotel-soba__cena">
+                    <p class="hotel-soba__ukupno">{{ ukupno(s) }} €</p>
+                    <p class="hotel-soba__opis">{{ s.cenaPoNoci }} € × {{ brojNoci() }} {{ brojNoci() === 1 ? 'noć' : 'noći' }}</p>
+                  </div>
+                  <button type="button" class="btn btn--secondary" (click)="izaberi(s)">{{ izabrana()?.id === s.id ? 'Izabrana' : 'Izaberi' }}</button>
+                </li>
+              }
+            </ul>
+          }
+        }
+      </section>
+
+      @if (izabrana(); as s) {
+        <section class="hotel-blok hotel-rezervacija" id="rezervacija" aria-labelledby="rezervacija-h">
+          <h2 id="rezervacija-h">Rezervacija</h2>
+          <p class="hotel-rezime">
+            {{ s.tipSobe }}, soba {{ s.brojSobe }} · {{ pretraga.controls.dolazak.value }} do {{ pretraga.controls.odlazak.value }} ·
+            {{ pretraga.controls.gosti.value }} {{ pretraga.controls.gosti.value < 5 ? 'gosta' : 'gostiju' }} · <strong>{{ ukupno(s) }} €</strong>
+          </p>
+
+          @if (!auth.korisnik()) {
+            <div class="hotel-prijava">
+              <p>Za rezervaciju se prijavi ili napravi nalog. Izabrani datumi ostaju sačuvani.</p>
+              <div class="btn-row">
+                <a class="btn btn--primary" routerLink="/prijava" [queryParams]="{ povratak: povratak() }">Prijavi se</a>
+                <a class="btn btn--secondary" routerLink="/registracija" [queryParams]="{ povratak: povratak() }">Napravi nalog</a>
+              </div>
+            </div>
+          } @else if (!jeGost()) {
+            <p class="hotel-prazno">Rezervaciju može da napravi samo nalog gosta. Ti si prijavljen kao zaposleni.</p>
+          } @else {
+            <form class="hotel-forma" [formGroup]="rezervacija" (ngSubmit)="rezervisi()" novalidate>
+              <fieldset class="hotel-placanje">
+                <legend>Plaćanje</legend>
+                <label class="hotel-izbor">
+                  <input type="radio" formControlName="nacinPlacanja" value="GOTOVINA">
+                  <span><strong>Gotovina u hotelu</strong> · plaćaš pri dolasku, rezervacija čeka potvrdu recepcije</span>
+                </label>
+                <label class="hotel-izbor">
+                  <input type="radio" formControlName="nacinPlacanja" value="KARTICA">
+                  <span><strong>Kartica</strong> · plaćaš sada i rezervacija je odmah potvrđena</span>
+                </label>
+              </fieldset>
+
+              @if (rezervacija.controls.nacinPlacanja.value === 'KARTICA') {
+                <div class="hotel-kartica">
+                  <label class="hotel-polje">
+                    <span>Kartica</span>
+                    <select formControlName="karticaId">
+                      @for (k of kartice(); track k.id) {
+                        <option [value]="k.id">{{ k.imeNosioca }} · •••• {{ k.poslednjeCetiriCifre }} · {{ k.mesecIsteka }}/{{ k.godinaIsteka }}</option>
+                      }
+                      <option [value]="novaKartica">Nova kartica</option>
+                    </select>
+                  </label>
+                  @if (rezervacija.controls.karticaId.value === novaKartica) {
+                    <label class="hotel-polje">
+                      <span>Ime na kartici</span>
+                      <input formControlName="imeNosioca" autocomplete="cc-name">
+                    </label>
+                    <label class="hotel-polje">
+                      <span>Broj kartice</span>
+                      <input formControlName="brojKartice" inputmode="numeric" autocomplete="cc-number">
+                    </label>
+                    <label class="hotel-polje hotel-polje--malo">
+                      <span>Mesec isteka</span>
+                      <input formControlName="mesecIsteka" inputmode="numeric" autocomplete="cc-exp-month" placeholder="MM">
+                    </label>
+                    <label class="hotel-polje hotel-polje--malo">
+                      <span>Godina isteka</span>
+                      <input formControlName="godinaIsteka" inputmode="numeric" autocomplete="cc-exp-year" placeholder="GGGG">
+                    </label>
+                  }
+                </div>
+              }
+
+              @if (poslato() && greskaKartice(); as g) {
+                <p class="hotel-greska" role="alert">{{ g }}</p>
+              }
+              @if (greskaRezervacije()) {
+                <p class="hotel-greska" role="alert">{{ greskaRezervacije() }}</p>
+              }
+              <button type="submit" class="btn btn--primary" [disabled]="cuva()">{{ cuva() ? 'Rezervišem' : 'Potvrdi rezervaciju' }}</button>
+            </form>
+          }
+        </section>
+      }
+
+      @if (poslednjeRecenzije().length) {
+        <section class="hotel-blok" aria-labelledby="recenzije-h">
+          <h2 id="recenzije-h">Šta kažu gosti</h2>
+          <ul class="hotel-recenzije">
+            @for (r of poslednjeRecenzije(); track r.id) {
+              <li>
+                <p class="hotel-recenzija__glava"><span class="hotel-ocena__broj">{{ r.ocena }}</span> {{ r.gostImePrezime }}</p>
+                @if (r.tekstRecenzije) {
+                  <p>{{ r.tekstRecenzije }}</p>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    } @else {
+      <p class="hotel-prazno">Učitavanje hotela</p>
+    }
+  </div>
+</main>

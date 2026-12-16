@@ -1,0 +1,64 @@
+<main id="top" class="mr-strana">
+  <div class="wrap">
+    <h1>Moje rezervacije</h1>
+    @if (nova()) {
+      <p class="mr-uspeh" role="status">Rezervacija je napravljena. Detalje vidiš ispod.</p>
+    }
+    @if (greska()) {
+      <p class="mr-greska" role="alert">{{ greska() }}</p>
+    }
+
+    @if (ucitavanje()) {
+      <p class="mr-prazno">Učitavanje</p>
+    } @else {
+      <h2>Predstojeći boravci</h2>
+      @if (predstojece().length === 0) {
+        <p class="mr-prazno">Nemaš predstojećih rezervacija. <a class="link" routerLink="/" fragment="pretraga">Pronađi sobu</a></p>
+      } @else {
+        <ul class="mr-lista">
+          @for (r of predstojece(); track r.id) {
+            <li class="mr-kartica" [class.mr-kartica--nova]="jeNova(r)">
+              <div>
+                <p class="mr-hotel">{{ r.hotelNaziv }}</p>
+                <p class="mr-detalji">{{ r.datumDolaska }} do {{ r.datumOdlaska }} · {{ brojNoci(r.datumDolaska, r.datumOdlaska) }} noći · soba {{ r.brojSobe }} · {{ r.brojGostiju }} {{ r.brojGostiju < 5 ? 'gosta' : 'gostiju' }}</p>
+                <p class="mr-detalji">
+                  {{ r.ukupnaCena }} € ·
+                  {{ r.placanje?.nacinPlacanja === 'KARTICA' ? 'plaćeno karticom' : 'gotovina u hotelu' }}
+                </p>
+              </div>
+              <div class="mr-desno">
+                <span class="mr-status" [attr.data-status]="r.status">{{ r.status ? status[r.status] : '' }}</span>
+                @if (mozeOtkazivanje(r)) {
+                  @if (otkazivanjeId() === r.id) {
+                    <span class="mr-potvrda">
+                      Otkazati?
+                      <button type="button" class="mr-dugme mr-dugme--brisi" [disabled]="radi()" (click)="otkazi(r)">Da, otkaži</button>
+                      <button type="button" class="mr-dugme" (click)="otkazivanjeId.set(null)">Ne</button>
+                    </span>
+                  } @else {
+                    <button type="button" class="mr-dugme" (click)="otkazivanjeId.set(r.id ?? null)">Otkaži rezervaciju</button>
+                  }
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (prosle().length) {
+        <h2>Prošli i otkazani</h2>
+        <ul class="mr-lista">
+          @for (r of prosle(); track r.id) {
+            <li class="mr-kartica mr-kartica--prosla">
+              <div>
+                <p class="mr-hotel">{{ r.hotelNaziv }}</p>
+                <p class="mr-detalji">{{ r.datumDolaska }} do {{ r.datumOdlaska }} · soba {{ r.brojSobe }} · {{ r.ukupnaCena }} €</p>
+              </div>
+              <span class="mr-status" [attr.data-status]="r.status">{{ r.status ? status[r.status] : '' }}</span>
+            </li>
+          }
+        </ul>
+      }
+    }
+  </div>
+</main>

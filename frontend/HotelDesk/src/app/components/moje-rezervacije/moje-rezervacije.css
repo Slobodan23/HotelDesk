@@ -1,0 +1,123 @@
+.mr-strana {
+  padding: calc(var(--nav) + var(--s-7)) 0 var(--s-9);
+}
+
+.mr-strana h1 {
+  margin: 0 0 var(--s-6);
+  font-size: clamp(32px, 2.6vw + 12px, 48px);
+}
+
+.mr-strana h2 {
+  margin: var(--s-7) 0 var(--s-4);
+  font-size: 26px;
+}
+
+.mr-uspeh,
+.mr-greska {
+  margin: 0 0 var(--s-4);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-sm);
+}
+
+.mr-uspeh {
+  background: color-mix(in oklab, var(--p-accent) 12%, #fff);
+}
+
+.mr-greska {
+  background: color-mix(in oklab, #d92d20 10%, #fff);
+  color: color-mix(in oklab, #d92d20 75%, var(--p-ink));
+}
+
+.mr-prazno {
+  color: var(--p-muted);
+}
+
+.mr-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mr-kartica {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  border: 1px solid rgba(42, 45, 52, 0.12);
+  border-radius: var(--r-md);
+  background: #fff;
+}
+
+.mr-kartica--nova {
+  border-color: var(--p-action);
+  box-shadow: 0 0 0 1px var(--p-action);
+}
+
+.mr-kartica--prosla {
+  background: transparent;
+}
+
+.mr-kartica p {
+  margin: 0;
+}
+
+.mr-hotel {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.mr-detalji {
+  margin-top: var(--s-1) !important;
+  font-size: var(--t-small);
+  color: var(--p-muted);
+}
+
+.mr-desno {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--s-3);
+}
+
+.mr-status {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--p-surface);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.mr-status[data-status='POTVRDJENA'],
+.mr-status[data-status='PRIJAVLJEN'] {
+  background: color-mix(in oklab, var(--p-accent) 14%, #fff);
+  color: color-mix(in oklab, var(--p-accent) 80%, var(--p-ink));
+}
+
+.mr-potvrda {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--t-small);
+}
+
+.mr-dugme {
+  min-height: 40px;
+  padding: 0 var(--s-4);
+  border: 1px solid rgba(42, 45, 52, 0.2);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--p-ink);
+  font: 500 14px/1 var(--font-text);
+  cursor: pointer;
+}
+
+.mr-dugme--brisi {
+  border-color: color-mix(in oklab, #d92d20 72%, var(--p-ink));
+  background: color-mix(in oklab, #d92d20 72%, var(--p-ink));
+  color: #fff;
+}

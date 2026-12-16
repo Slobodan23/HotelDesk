@@ -17,7 +17,7 @@ interface Destinacija {
   slika: Slika;
 }
 
-interface Slika {
+export interface Slika {
   src: string;
   srcset: string;
   alt: string;
@@ -25,7 +25,7 @@ interface Slika {
 
 const PO_STRANI = 6;
 
-const SLIKE_GRADOVA: Record<string, Slika> = {
+export const SLIKE_GRADOVA: Record<string, Slika> = {
   Beograd: {
     src: 'assets/img/photo-f110403744-960.jpg',
     srcset: 'assets/img/photo-f110403744-500.jpg 500w, assets/img/photo-f110403744-960.jpg 960w',
