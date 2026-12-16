@@ -41,7 +41,7 @@ export const routes: Routes = [
         canActivate: [samoUloga('ZAPOSLENI', 'CISTAC')],
         loadComponent: () => import('./components/desk/ciscenje/ciscenje').then((m) => m.Ciscenje),
         title: 'StaffDesk | HotelDesk',
-        data: { naslov: 'StaffDesk', sekcije: [{ id: 'pregled', naziv: 'Stanje soba' }, { id: 'sobe', naziv: 'Za čišćenje' }, { id: 'tiketi', naziv: 'Moji tiketi' }] }
+        data: { naslov: 'StaffDesk', sekcije: [{ id: 'pregled', naziv: 'Stanje soba' }, { id: 'sobe', naziv: 'U pripremi' }, { id: 'tiketi', naziv: 'Moji tiketi' }] }
       },
       {
         path: 'menadzer',

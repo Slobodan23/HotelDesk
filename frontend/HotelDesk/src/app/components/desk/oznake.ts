@@ -9,9 +9,10 @@ export const STATUS_REZERVACIJE: Record<StatusRezervacije, string> = {
 };
 
 export const STATUS_SOBE: Record<StatusSobe, string> = {
-  CISTA: 'Čista',
-  PRLJAVA: 'Za čišćenje',
-  U_ODRZAVANJU: 'U održavanju'
+  SLOBODNA: 'Slobodna',
+  ZAUZETA: 'Zauzeta',
+  U_PRIPREMI: 'U pripremi',
+  RADOVI: 'Radovi'
 };
 
 export const STATUS_TIKETA: Record<StatusTiketa, string> = {

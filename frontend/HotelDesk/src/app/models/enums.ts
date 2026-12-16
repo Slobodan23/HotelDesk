@@ -6,7 +6,7 @@ export type NacinPlacanja = 'GOTOVINA' | 'KARTICA';
 
 export type StatusRezervacije = 'KREIRANA' | 'POTVRDJENA' | 'PRIJAVLJEN' | 'ODJAVLJEN' | 'OTKAZANA';
 
-export type StatusSobe = 'CISTA' | 'PRLJAVA' | 'U_ODRZAVANJU';
+export type StatusSobe = 'SLOBODNA' | 'ZAUZETA' | 'U_PRIPREMI' | 'RADOVI';
 
 export type StatusTiketa = 'OTVOREN' | 'U_TOKU' | 'ZATVOREN';
 

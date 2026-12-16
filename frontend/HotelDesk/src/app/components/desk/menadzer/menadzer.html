@@ -2,17 +2,17 @@
   <div class="desk-sekcija__glava">
     <div>
       <h2 id="pregled-h">Pregled hotela</h2>
-      <p>Stanje soba i tiketi koji čekaju zaposlenog.</p>
+      <p>Sobe na radovima vide samo menadžer i vlasnik, dok ih ne vrate u upotrebu.</p>
     </div>
   </div>
   @if (greska()) {
     <p class="desk-greska" role="alert">{{ greska() }}</p>
   }
   <div class="desk-brojke">
-    <div class="desk-brojka"><span class="desk-brojka__vrednost">{{ brojke().sobe }}</span><span class="desk-brojka__opis">soba ukupno</span></div>
-    <div class="desk-brojka"><span class="desk-brojka__vrednost">{{ brojke().cistih }}</span><span class="desk-brojka__opis">čistih</span></div>
-    <div class="desk-brojka"><span class="desk-brojka__vrednost">{{ brojke().prljavih }}</span><span class="desk-brojka__opis">za čišćenje</span></div>
-    <div class="desk-brojka"><span class="desk-brojka__vrednost">{{ brojke().odrzavanje }}</span><span class="desk-brojka__opis">u održavanju</span></div>
+    <div class="desk-brojka"><span class="desk-brojka__vrednost">{{ brojke().slobodnih }}</span><span class="desk-brojka__opis">slobodnih</span></div>
+    <div class="desk-brojka"><span class="desk-brojka__vrednost">{{ brojke().zauzetih }}</span><span class="desk-brojka__opis">zauzetih</span></div>
+    <div class="desk-brojka"><span class="desk-brojka__vrednost">{{ brojke().uPripremi }}</span><span class="desk-brojka__opis">u pripremi</span></div>
+    <div class="desk-brojka"><span class="desk-brojka__vrednost">{{ brojke().radovi }}</span><span class="desk-brojka__opis">na radovima</span></div>
     <div class="desk-brojka"><span class="desk-brojka__vrednost">{{ brojke().nedodeljenih }}</span><span class="desk-brojka__opis">tiketa bez zaposlenog</span></div>
   </div>
 </section>
@@ -35,7 +35,7 @@
               <td>{{ t.sadrzaj }}<span class="desk-tabela__sporedno">{{ t.kreiraoImePrezime }}</span></td>
               <td><span class="desk-oznaka" [class.desk-oznaka--plava]="t.status === 'U_TOKU'">{{ t.status ? statusTiketa[t.status] : '' }}</span></td>
               <td>
-                <select class="desk-izbor" [attr.aria-label]="'Zaposleni za tiket ' + (t.brojSobe ?? '')" [disabled]="radi() === t.id"
+                <select class="desk-izbor" [attr.aria-label]="'Zaposleni za tiket ' + (t.brojSobe ?? '')" [disabled]="radi() === 't' + t.id"
                   (change)="dodeli(t, $any($event.target).value)">
                   <option value="" [selected]="t.dodeljenId == null">Nije dodeljen</option>
                   @for (z of zaposleni(); track z.id) {
@@ -53,20 +53,27 @@
 </section>
 
 <section class="desk-sekcija" id="sobe" aria-labelledby="sobe-h">
-  <div class="desk-sekcija__glava"><h2 id="sobe-h">Sobe</h2></div>
+  <div class="desk-sekcija__glava"><h2 id="sobe-h">Sobe</h2><p>Status menjaš direktno u tabeli.</p></div>
   <div class="desk-panel">
     @if (!ucitavanje()) {
       <table class="desk-tabela">
         <thead><tr><th>Soba</th><th>Sprat</th><th>Tip</th><th>Gosti</th><th>Cena po noći</th><th>Status</th></tr></thead>
         <tbody>
           @for (s of sSobe.prikazani(); track s.id) {
-            <tr>
+            <tr [class.menadzer-radovi]="s.status === 'RADOVI'">
               <td>{{ s.brojSobe }}</td>
               <td>{{ s.sprat }}</td>
               <td>{{ s.tipSobe }}</td>
               <td>{{ s.maxGostiju }}</td>
               <td>{{ s.cenaPoNoci }} €</td>
-              <td><span class="desk-oznaka" [class.desk-oznaka--plava]="s.status === 'PRLJAVA'" [class.desk-oznaka--tamna]="s.status === 'U_ODRZAVANJU'">{{ s.status ? statusSobe[s.status] : '' }}</span></td>
+              <td>
+                <select class="desk-izbor menadzer-status" [attr.data-status]="s.status" [attr.aria-label]="'Status sobe ' + s.brojSobe"
+                  [disabled]="radi() === 's' + s.id" (change)="promeniStatus(s, $any($event.target))">
+                  @for (st of statusi; track st) {
+                    <option [value]="st" [selected]="st === s.status">{{ statusSobe[st] }}</option>
+                  }
+                </select>
+              </td>
             </tr>
           }
         </tbody>
@@ -77,19 +84,99 @@
 </section>
 
 <section class="desk-sekcija" id="zaposleni" aria-labelledby="zaposleni-h">
-  <div class="desk-sekcija__glava"><h2 id="zaposleni-h">Zaposleni</h2></div>
+  <div class="desk-sekcija__glava">
+    <div><h2 id="zaposleni-h">Zaposleni</h2><p>Novi zaposleni se odmah može prijaviti sa emailom i lozinkom koje uneseš.</p></div>
+    <button type="button" class="desk-dugme desk-dugme--glavno" [attr.aria-expanded]="formaOtvorena()" aria-controls="forma-zaposlenog" (click)="noviZaposleni()">
+      {{ formaOtvorena() && izmenaId() == null ? 'Zatvori formu' : 'Novi zaposleni' }}
+    </button>
+  </div>
+
+  @if (uspeh()) {
+    <p class="menadzer-uspeh" role="status">{{ uspeh() }}</p>
+  }
+
+  @if (formaOtvorena()) {
+    <form class="desk-panel menadzer-forma" id="forma-zaposlenog" [formGroup]="forma" (ngSubmit)="sacuvaj()" novalidate>
+      <p class="menadzer-forma__naslov">{{ izmenaId() == null ? 'Novi zaposleni' : 'Izmena: ' + forma.controls.ime.value + ' ' + forma.controls.prezime.value }}</p>
+      <div class="menadzer-polje">
+        <label for="z-ime">Ime</label>
+        <input id="z-ime" formControlName="ime" autocomplete="off" [attr.aria-invalid]="neispravno('ime')">
+        @if (neispravno('ime')) { <span class="menadzer-polje__greska">Upiši ime.</span> }
+      </div>
+      <div class="menadzer-polje">
+        <label for="z-prezime">Prezime</label>
+        <input id="z-prezime" formControlName="prezime" autocomplete="off" [attr.aria-invalid]="neispravno('prezime')">
+        @if (neispravno('prezime')) { <span class="menadzer-polje__greska">Upiši prezime.</span> }
+      </div>
+      <div class="menadzer-polje">
+        <label for="z-email">Email za prijavu</label>
+        <input id="z-email" type="email" formControlName="email" autocomplete="off" [attr.aria-invalid]="neispravno('email')">
+        @if (neispravno('email')) { <span class="menadzer-polje__greska">Upiši email adresu sa &#64;.</span> }
+      </div>
+      <div class="menadzer-polje">
+        <label for="z-lozinka">{{ izmenaId() == null ? 'Početna lozinka' : 'Nova lozinka (prazno ako se ne menja)' }}</label>
+        <input id="z-lozinka" type="text" formControlName="password" autocomplete="off" [attr.aria-invalid]="neispravno('password')">
+        @if (neispravno('password')) { <span class="menadzer-polje__greska">Najmanje 8 znakova.</span> }
+      </div>
+      <div class="menadzer-polje">
+        <label for="z-posao">Posao</label>
+        <select id="z-posao" formControlName="tipZaposlenog">
+          @for (p of poslovi; track p) {
+            <option [value]="p">{{ tipZaposlenog[p] }}</option>
+          }
+        </select>
+      </div>
+      <div class="menadzer-polje">
+        <label for="z-telefon">Telefon (nije obavezno)</label>
+        <input id="z-telefon" type="tel" formControlName="brojTelefona" autocomplete="off">
+      </div>
+      <div class="menadzer-polje">
+        <label for="z-pol">Pol (nije obavezno)</label>
+        <select id="z-pol" formControlName="pol">
+          <option value="">Nije navedeno</option>
+          <option value="ZENSKI">Ženski</option>
+          <option value="MUSKI">Muški</option>
+        </select>
+      </div>
+      <div class="menadzer-forma__dno">
+        @if (greskaForme()) {
+          <p class="desk-greska" role="alert">{{ greskaForme() }}</p>
+        }
+        <div class="menadzer-forma__dugmad">
+          <button type="submit" class="desk-dugme desk-dugme--glavno" [disabled]="cuva()">{{ cuva() ? 'Čuvanje' : (izmenaId() == null ? 'Dodaj zaposlenog' : 'Sačuvaj izmene') }}</button>
+          <button type="button" class="desk-dugme" (click)="zatvoriFormu()">Otkaži</button>
+        </div>
+      </div>
+    </form>
+  }
+
   <div class="desk-panel">
     @if (!ucitavanje()) {
       <table class="desk-tabela">
-        <thead><tr><th>Ime i prezime</th><th>Posao</th><th>Email</th><th>Telefon</th></tr></thead>
+        <thead><tr><th>Ime i prezime</th><th>Posao</th><th>Email</th><th>Telefon</th><th></th></tr></thead>
         <tbody>
           @for (z of sZaposleni.prikazani(); track z.id) {
-            <tr>
+            <tr [class.menadzer-red--izabran]="izmenaId() === z.id">
               <td>{{ z.ime }} {{ z.prezime }}</td>
               <td>{{ tipZaposlenog[z.tipZaposlenog] }}</td>
               <td>{{ z.email }}</td>
               <td>{{ z.brojTelefona }}</td>
+              <td class="desk-tabela__akcija">
+                @if (brisanjeId() === z.id) {
+                  <span class="menadzer-potvrda">Ukloniti iz hotela?</span>
+                  <button type="button" class="desk-dugme menadzer-dugme--brisi" [disabled]="radi() === 'z' + z.id" (click)="obrisi(z)">Da, ukloni</button>
+                  <button type="button" class="desk-dugme" (click)="brisanjeId.set(null)">Ne</button>
+                } @else {
+                  <button type="button" class="desk-dugme" (click)="izmeni(z)">Izmeni</button>
+                  @if (!jaSam(z)) {
+                    <button type="button" class="desk-dugme" (click)="pitajZaBrisanje(z)">Obriši</button>
+                  }
+                }
+              </td>
             </tr>
+            @if (brisanjeId() === z.id && greskaBrisanja()) {
+              <tr><td colspan="5"><p class="desk-greska menadzer-greska" role="alert">{{ greskaBrisanja() }}</p></td></tr>
+            }
           }
         </tbody>
       </table>

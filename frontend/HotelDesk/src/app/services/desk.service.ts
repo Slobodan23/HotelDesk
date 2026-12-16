@@ -115,6 +115,14 @@ export class DeskService {
     return this.http.post<Zaposleni>(`${API_URL}/zaposleni`, zaposleni);
   }
 
+  izmeniZaposlenog(id: number, zaposleni: Zaposleni): Observable<Zaposleni> {
+    return this.http.put<Zaposleni>(`${API_URL}/zaposleni/${id}`, zaposleni);
+  }
+
+  obrisiZaposlenog(id: number): Observable<void> {
+    return this.http.delete<void>(`${API_URL}/zaposleni/${id}`);
+  }
+
   sviHoteli(): Observable<Hotel[]> {
     return this.http.get<Hotel[]>(`${API_URL}/hoteli`);
   }

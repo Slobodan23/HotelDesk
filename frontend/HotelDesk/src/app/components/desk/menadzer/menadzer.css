@@ -1,0 +1,104 @@
+.menadzer-radovi td {
+  background: var(--p-surface);
+  color: var(--p-muted);
+}
+
+.menadzer-status[data-status='RADOVI'] {
+  border-color: var(--p-ink);
+  background: var(--p-ink);
+  color: var(--p-bg);
+}
+
+.menadzer-status[data-status='U_PRIPREMI'] {
+  border-color: var(--p-action);
+}
+
+.menadzer-uspeh {
+  margin: 0 0 var(--s-4);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-sm);
+  background: color-mix(in oklab, var(--p-accent) 12%, #fff);
+  font-size: var(--t-small);
+}
+
+.menadzer-forma {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--s-4);
+  margin-bottom: var(--s-5);
+  padding: var(--s-5);
+}
+
+.menadzer-forma__naslov {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.menadzer-polje {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  font-size: var(--t-small);
+  font-weight: 500;
+}
+
+.menadzer-polje input,
+.menadzer-polje select {
+  height: 44px;
+  padding: 0 var(--s-3);
+  border: 1px solid rgba(42, 45, 52, 0.2);
+  border-radius: var(--r-sm);
+  background: #fff;
+  color: var(--p-ink);
+  font: 400 15px/1 var(--font-text);
+}
+
+.menadzer-polje select:disabled {
+  background: var(--p-surface);
+}
+
+.menadzer-polje [aria-invalid='true'] {
+  border: 2px solid color-mix(in oklab, #d92d20 72%, var(--p-ink));
+}
+
+.menadzer-polje__greska {
+  font-weight: 400;
+  color: color-mix(in oklab, #d92d20 75%, var(--p-ink));
+}
+
+.menadzer-forma__dno {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+
+.menadzer-forma__dno .desk-greska,
+.menadzer-greska {
+  margin: 0;
+}
+
+.menadzer-forma__dugmad {
+  display: flex;
+  gap: var(--s-3);
+}
+
+.menadzer-red--izabran td {
+  background: color-mix(in oklab, var(--p-accent) 8%, #fff);
+}
+
+.menadzer-potvrda {
+  margin-right: var(--s-3);
+  font-size: var(--t-small);
+  font-weight: 500;
+}
+
+.menadzer-dugme--brisi {
+  border-color: color-mix(in oklab, #d92d20 72%, var(--p-ink));
+  background: color-mix(in oklab, #d92d20 72%, var(--p-ink));
+  color: #fff;
+}

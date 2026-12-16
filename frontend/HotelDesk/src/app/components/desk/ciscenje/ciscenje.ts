@@ -26,7 +26,7 @@ export class Ciscenje {
 
   protected readonly zaCiscenje = computed(() =>
     this.sobe()
-      .filter((s) => s.status === 'PRLJAVA')
+      .filter((s) => s.status === 'U_PRIPREMI')
       .sort((a, b) => a.brojSobe - b.brojSobe)
   );
 
@@ -36,9 +36,9 @@ export class Ciscenje {
   protected readonly sTiketi = new Stranicenje(this.otvoreniTiketi);
 
   protected readonly brojke = computed(() => ({
-    prljavih: this.zaCiscenje().length,
-    cistih: this.sobe().filter((s) => s.status === 'CISTA').length,
-    odrzavanje: this.sobe().filter((s) => s.status === 'U_ODRZAVANJU').length,
+    uPripremi: this.zaCiscenje().length,
+    slobodnih: this.sobe().filter((s) => s.status === 'SLOBODNA').length,
+    zauzetih: this.sobe().filter((s) => s.status === 'ZAUZETA').length,
     tiketa: this.otvoreniTiketi().length
   }));
 
@@ -50,7 +50,7 @@ export class Ciscenje {
     if (soba.id == null) {
       return;
     }
-    this.pokreni(`s${soba.id}`, this.desk.promeniStatusSobe(soba.id, 'CISTA'));
+    this.pokreni(`s${soba.id}`, this.desk.promeniStatusSobe(soba.id, 'SLOBODNA'));
   }
 
   protected promeniTiket(tiket: Tiket, status: StatusTiketa): void {
