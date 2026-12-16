@@ -34,7 +34,7 @@ export class Admin {
   protected readonly uloga = ULOGA;
   protected readonly tipZaposlenog = TIP_ZAPOSLENOG;
   protected readonly uloge: Uloga[] = ['ADMIN', 'VLASNIK', 'ZAPOSLENI', 'GOST'];
-  protected readonly poslovi: TipZaposlenog[] = ['RECEPCIONER', 'CISTAC', 'MENADZER'];
+  protected readonly poslovi: TipZaposlenog[] = ['RECEPCIONER', 'CISTAC', 'MAJSTOR', 'MENADZER'];
   protected readonly korisnici = signal<Korisnik[]>([]);
   protected readonly hoteli = signal<Hotel[]>([]);
   protected readonly gradovi = signal<Grad[]>([]);

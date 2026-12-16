@@ -29,6 +29,7 @@ export const TIP_TIKETA: Record<TipTiketa, string> = {
 export const TIP_ZAPOSLENOG: Record<TipZaposlenog, string> = {
   RECEPCIONER: 'Recepcioner',
   CISTAC: 'Čistač',
+  MAJSTOR: 'Majstor',
   MENADZER: 'Menadžer'
 };
 

@@ -14,7 +14,10 @@ import { STATUS_TIKETA, TIP_TIKETA } from '../oznake';
 })
 export class Ciscenje {
   private readonly desk = inject(DeskService);
-  private readonly hotelId = inject(AuthService).korisnik()?.hotelId ?? null;
+  private readonly ja = inject(AuthService).korisnik();
+  private readonly hotelId = this.ja?.hotelId ?? null;
+
+  protected readonly cistac = this.ja?.tipZaposlenog !== 'MAJSTOR';
 
   protected readonly statusTiketa = STATUS_TIKETA;
   protected readonly tipTiketa = TIP_TIKETA;

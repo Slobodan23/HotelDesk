@@ -12,4 +12,4 @@ export type StatusTiketa = 'OTVOREN' | 'U_TOKU' | 'ZATVOREN';
 
 export type TipTiketa = 'PRIJAVA_PROBLEMA' | 'ZAHTEV_ZA_CISCENJE';
 
-export type TipZaposlenog = 'CISTAC' | 'RECEPCIONER' | 'MENADZER';
+export type TipZaposlenog = 'CISTAC' | 'RECEPCIONER' | 'MENADZER' | 'MAJSTOR';

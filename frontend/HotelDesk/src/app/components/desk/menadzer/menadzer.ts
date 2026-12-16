@@ -32,7 +32,7 @@ export class Menadzer {
   protected readonly statusTiketa = STATUS_TIKETA;
   protected readonly tipTiketa = TIP_TIKETA;
   protected readonly tipZaposlenog = TIP_ZAPOSLENOG;
-  protected readonly poslovi: TipZaposlenog[] = ['RECEPCIONER', 'CISTAC', 'MENADZER'];
+  protected readonly poslovi: TipZaposlenog[] = ['RECEPCIONER', 'CISTAC', 'MAJSTOR', 'MENADZER'];
   protected readonly sobe = signal<Soba[]>([]);
   protected readonly tiketi = signal<Tiket[]>([]);
   protected readonly zaposleni = signal<Zaposleni[]>([]);
@@ -64,6 +64,9 @@ export class Menadzer {
       .filter((t) => t.status !== 'ZATVOREN')
       .sort((a, b) => (a.datumKreiranja ?? '').localeCompare(b.datumKreiranja ?? ''))
   );
+
+  protected readonly cistaci = computed(() => this.zaposleni().filter((z) => z.tipZaposlenog === 'CISTAC'));
+  protected readonly majstori = computed(() => this.zaposleni().filter((z) => z.tipZaposlenog === 'MAJSTOR'));
 
   protected readonly brojke = computed(() => {
     const sobe = this.sobe();

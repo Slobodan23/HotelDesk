@@ -8,6 +8,7 @@ export type Desk = 'recepcija' | 'ciscenje' | 'menadzer' | 'vlasnik' | 'admin';
 const DESK_ZAPOSLENOG: Record<TipZaposlenog, Desk> = {
   RECEPCIONER: 'recepcija',
   CISTAC: 'ciscenje',
+  MAJSTOR: 'ciscenje',
   MENADZER: 'menadzer'
 };
 
@@ -29,10 +30,11 @@ export function pocetnaZa(korisnik: Korisnik | null): string {
   return desk ? `/${desk}` : '/';
 }
 
-export function samoUloga(uloga: Uloga, tip?: TipZaposlenog): CanActivateFn {
+export function samoUloga(uloga: Uloga, ...tipovi: TipZaposlenog[]): CanActivateFn {
   return () => {
     const korisnik = inject(AuthService).korisnik();
-    const dozvoljeno = korisnik?.uloga === uloga && (!tip || korisnik.tipZaposlenog === tip);
+    const dozvoljeno =
+      korisnik?.uloga === uloga && (!tipovi.length || (!!korisnik.tipZaposlenog && tipovi.includes(korisnik.tipZaposlenog)));
     return dozvoljeno ? true : inject(Router).parseUrl(pocetnaZa(korisnik));
   };
 }

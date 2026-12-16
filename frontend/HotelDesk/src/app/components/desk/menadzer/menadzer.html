@@ -18,7 +18,7 @@
 </section>
 
 <section class="desk-sekcija" id="tiketi" aria-labelledby="tiketi-h">
-  <div class="desk-sekcija__glava"><h2 id="tiketi-h">Otvoreni tiketi</h2><p>Izaberi zaposlenog i tiket mu se odmah pojavi na listi.</p></div>
+  <div class="desk-sekcija__glava"><h2 id="tiketi-h">Otvoreni tiketi</h2><p>Čišćenje se dodeljuje čistaču, a kvar majstoru.</p></div>
   <div class="desk-panel">
     @if (ucitavanje()) {
       <p class="desk-prazno">Učitavanje</p>
@@ -38,8 +38,8 @@
                 <select class="desk-izbor" [attr.aria-label]="'Zaposleni za tiket ' + (t.brojSobe ?? '')" [disabled]="radi() === 't' + t.id"
                   (change)="dodeli(t, $any($event.target).value)">
                   <option value="" [selected]="t.dodeljenId == null">Nije dodeljen</option>
-                  @for (z of zaposleni(); track z.id) {
-                    <option [value]="z.id" [selected]="z.id === t.dodeljenId">{{ z.ime }} {{ z.prezime }} · {{ tipZaposlenog[z.tipZaposlenog] }}</option>
+                  @for (z of t.tipTiketa === 'ZAHTEV_ZA_CISCENJE' ? cistaci() : majstori(); track z.id) {
+                    <option [value]="z.id" [selected]="z.id === t.dodeljenId">{{ z.ime }} {{ z.prezime }}</option>
                   }
                 </select>
               </td>
