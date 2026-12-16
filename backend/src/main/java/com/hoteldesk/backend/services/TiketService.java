@@ -99,6 +99,14 @@ public class TiketService {
             if (!zaposleni.getHotel().getId().equals(tiket.getHotel().getId())) {
                 throw new BadRequestException("Zaposleni ne radi u ovom hotelu");
             }
+            TipZaposlenog potreban = tiket.getTipTiketa() == TipTiketa.ZAHTEV_ZA_CISCENJE
+                    ? TipZaposlenog.CISTAC
+                    : TipZaposlenog.MAJSTOR;
+            if (zaposleni.getTipZaposlenog() != potreban) {
+                throw new BadRequestException(potreban == TipZaposlenog.CISTAC
+                        ? "Tiket za ciscenje moze se dodeliti samo cistacu"
+                        : "Kvar moze se dodeliti samo majstoru");
+            }
             tiket.setDodeljen(zaposleni);
         }
 
