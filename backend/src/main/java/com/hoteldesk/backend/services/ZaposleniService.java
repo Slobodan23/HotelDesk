@@ -63,6 +63,10 @@ public class ZaposleniService {
     public ZaposleniDTO izmeni(Long id, ZaposleniDTO dto, Long korisnikId) {
         Zaposleni zaposleni = getZaposleni(id);
         hotelService.proveriUpravljanje(zaposleni.getHotel(), korisnikId);
+        if (zaposleni.getId().equals(korisnikId) && (zaposleni.getTipZaposlenog() != dto.getTipZaposlenog()
+                || !zaposleni.getHotel().getId().equals(dto.getHotelId()))) {
+            throw new BadRequestException("Ne mozete promeniti svoj posao ili hotel");
+        }
         if (!zaposleni.getHotel().getId().equals(dto.getHotelId())) {
             Hotel noviHotel = hotelService.getHotel(dto.getHotelId());
             hotelService.proveriUpravljanje(noviHotel, korisnikId);
@@ -82,6 +86,9 @@ public class ZaposleniService {
 
     @Transactional
     public void obrisi(Long id, Long korisnikId) {
+        if (id.equals(korisnikId)) {
+            throw new BadRequestException("Ne mozete obrisati svoj nalog");
+        }
         Zaposleni zaposleni = getZaposleni(id);
         hotelService.proveriUpravljanje(zaposleni.getHotel(), korisnikId);
         tiketRepository.findByDodeljenId(id).stream()

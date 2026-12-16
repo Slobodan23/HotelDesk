@@ -27,7 +27,7 @@ public class SobaController {
     public List<SobaDTO> sobeHotela(@PathVariable Long hotelId,
                                     @RequestParam(required = false) StatusSobe status) {
         if (status == null) {
-            return sobaService.findByHotel(hotelId);
+            return sobaService.findByHotel(hotelId, trenutniKorisnik.getIdIliNull());
         }
         return sobaService.findByHotelAndStatus(hotelId, status, trenutniKorisnik.getId());
     }
@@ -42,7 +42,7 @@ public class SobaController {
 
     @GetMapping("/sobe/{id}")
     public SobaDTO getById(@PathVariable Long id) {
-        return sobaService.getById(id);
+        return sobaService.getById(id, trenutniKorisnik.getIdIliNull());
     }
 
     @PostMapping("/sobe")

@@ -1,7 +1,8 @@
 package com.hoteldesk.backend.model;
 
 public enum StatusSobe {
-    CISTA,
-    PRLJAVA,
-    U_ODRZAVANJU
+    SLOBODNA,
+    ZAUZETA,
+    U_PRIPREMI,
+    RADOVI
 }

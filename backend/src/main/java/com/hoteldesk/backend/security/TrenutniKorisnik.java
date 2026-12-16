@@ -16,4 +16,9 @@ public class TrenutniKorisnik {
         }
         throw new UnauthorizedException("Korisnik nije prijavljen");
     }
+
+    public Long getIdIliNull() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth instanceof JwtAuthenticationToken jwtAuth ? Long.valueOf(jwtAuth.getToken().getSubject()) : null;
+    }
 }

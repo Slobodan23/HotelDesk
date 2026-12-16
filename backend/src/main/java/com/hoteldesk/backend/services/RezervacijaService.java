@@ -97,6 +97,9 @@ public class RezervacijaService {
 
         Soba soba = sobaRepository.zakljucaj(dto.getSobaId())
                 .orElseThrow(() -> new NotFoundException("Soba nije pronadjena"));
+        if (soba.getStatus() == StatusSobe.RADOVI) {
+            throw new ConflictException("Soba trenutno nije dostupna");
+        }
         if (dto.getBrojGostiju() > soba.getTipSobe().getMaxGostiju()) {
             throw new BadRequestException("Soba moze da primi najvise " + soba.getTipSobe().getMaxGostiju() + " gostiju");
         }
@@ -166,13 +169,19 @@ public class RezervacijaService {
         if (noviStatus == PRIJAVLJEN && LocalDate.now().isBefore(rezervacija.getDatumDolaska())) {
             throw new BadRequestException("Prijava nije moguca pre datuma dolaska");
         }
+        if (noviStatus == PRIJAVLJEN) {
+            if (rezervacija.getSoba().getStatus() == StatusSobe.RADOVI) {
+                throw new ConflictException("Soba je na radovima, gost mora dobiti drugu sobu");
+            }
+            rezervacija.getSoba().setStatus(StatusSobe.ZAUZETA);
+        }
         if (noviStatus == ODJAVLJEN) {
             Placanje placanje = rezervacija.getPlacanje();
             if (placanje != null && !placanje.isPlaceno()) {
                 placanje.setPlaceno(true);
                 placanje.setDatumPlacanja(LocalDateTime.now());
             }
-            rezervacija.getSoba().setStatus(StatusSobe.PRLJAVA);
+            rezervacija.getSoba().setStatus(StatusSobe.U_PRIPREMI);
         }
         rezervacija.setStatus(noviStatus);
         return RezervacijaDTO.from(rezervacija);

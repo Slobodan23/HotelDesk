@@ -35,7 +35,7 @@ public class Soba {
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private StatusSobe status = StatusSobe.CISTA;
+    private StatusSobe status = StatusSobe.SLOBODNA;
 
     @NotNull
     @ManyToOne(optional = false)

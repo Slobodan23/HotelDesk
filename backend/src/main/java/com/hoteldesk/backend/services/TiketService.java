@@ -106,8 +106,9 @@ public class TiketService {
             tiket.setStatus(request.getStatus());
             if (request.getStatus() == StatusTiketa.ZATVOREN) {
                 tiket.setDatumZatvaranja(LocalDateTime.now());
-                if (tiket.getTipTiketa() == TipTiketa.ZAHTEV_ZA_CISCENJE && tiket.getSoba() != null) {
-                    tiket.getSoba().setStatus(StatusSobe.CISTA);
+                if (tiket.getTipTiketa() == TipTiketa.ZAHTEV_ZA_CISCENJE && tiket.getSoba() != null
+                        && tiket.getSoba().getStatus() == StatusSobe.U_PRIPREMI) {
+                    tiket.getSoba().setStatus(StatusSobe.SLOBODNA);
                 }
             } else {
                 tiket.setDatumZatvaranja(null);

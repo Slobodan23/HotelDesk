@@ -90,6 +90,18 @@ public class HotelService {
         throw new ForbiddenException("Nemate pravo pristupa ovom hotelu");
     }
 
+    public boolean mozeUpravljati(Hotel hotel, Long korisnikId) {
+        if (korisnikId == null) {
+            return false;
+        }
+        try {
+            proveriUpravljanje(hotel, korisnikId);
+            return true;
+        } catch (ForbiddenException e) {
+            return false;
+        }
+    }
+
     public void proveriUpravljanje(Hotel hotel, Long korisnikId) {
         Korisnik korisnik = korisnikService.getKorisnik(korisnikId);
         if (korisnik instanceof Admin || jeVlasnik(hotel, korisnik)) {

@@ -28,6 +28,7 @@ public interface SobaRepository extends JpaRepository<Soba, Long> {
             select s from Soba s
             where s.hotel.id = :hotelId
               and s.tipSobe.maxGostiju >= :brojGostiju
+              and s.status <> com.hoteldesk.backend.model.StatusSobe.RADOVI
               and not exists (
                   select r from Rezervacija r
                   where r.soba = s

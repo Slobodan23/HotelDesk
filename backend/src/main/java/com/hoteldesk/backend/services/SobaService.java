@@ -31,16 +31,29 @@ public class SobaService {
                 .orElseThrow(() -> new NotFoundException("Soba nije pronadjena"));
     }
 
-    public SobaDTO getById(Long id) {
-        return SobaDTO.from(getSoba(id));
+    public SobaDTO getById(Long id, Long korisnikId) {
+        Soba soba = getSoba(id);
+        if (soba.getStatus() == StatusSobe.RADOVI && !hotelService.mozeUpravljati(soba.getHotel(), korisnikId)) {
+            throw new NotFoundException("Soba nije pronadjena");
+        }
+        return SobaDTO.from(soba);
     }
 
-    public List<SobaDTO> findByHotel(Long hotelId) {
-        return sobaRepository.findByHotelIdOrderByBrojSobeAsc(hotelId).stream().map(SobaDTO::from).toList();
+    public List<SobaDTO> findByHotel(Long hotelId, Long korisnikId) {
+        boolean vidiRadove = hotelService.mozeUpravljati(hotelService.getHotel(hotelId), korisnikId);
+        return sobaRepository.findByHotelIdOrderByBrojSobeAsc(hotelId).stream()
+                .filter(s -> vidiRadove || s.getStatus() != StatusSobe.RADOVI)
+                .map(SobaDTO::from)
+                .toList();
     }
 
     public List<SobaDTO> findByHotelAndStatus(Long hotelId, StatusSobe status, Long korisnikId) {
-        hotelService.proveriZaposlenje(hotelService.getHotel(hotelId), korisnikId);
+        Hotel hotel = hotelService.getHotel(hotelId);
+        if (status == StatusSobe.RADOVI) {
+            hotelService.proveriUpravljanje(hotel, korisnikId);
+        } else {
+            hotelService.proveriZaposlenje(hotel, korisnikId);
+        }
         return sobaRepository.findByHotelIdAndStatus(hotelId, status).stream().map(SobaDTO::from).toList();
     }
 
@@ -101,7 +114,11 @@ public class SobaService {
     @Transactional
     public SobaDTO promeniStatus(Long id, StatusSobe status, Long korisnikId) {
         Soba soba = getSoba(id);
-        hotelService.proveriZaposlenje(soba.getHotel(), korisnikId);
+        if (status == StatusSobe.RADOVI || soba.getStatus() == StatusSobe.RADOVI) {
+            hotelService.proveriUpravljanje(soba.getHotel(), korisnikId);
+        } else {
+            hotelService.proveriZaposlenje(soba.getHotel(), korisnikId);
+        }
         soba.setStatus(status);
         return SobaDTO.from(soba);
     }
