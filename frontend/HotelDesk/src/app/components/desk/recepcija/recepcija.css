@@ -1,0 +1,97 @@
+.recepcija-napomena {
+  margin: 0 0 var(--s-4);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-sm);
+  background: var(--p-surface);
+  font-size: var(--t-small);
+}
+
+.recepcija-forma {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--s-4);
+  margin-bottom: var(--s-5);
+  padding: var(--s-5);
+}
+
+.recepcija-polje {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  font-size: var(--t-small);
+  font-weight: 500;
+}
+
+.recepcija-polje--siroko {
+  grid-column: 1 / -1;
+}
+
+.recepcija-polje select,
+.recepcija-polje textarea {
+  min-height: 44px;
+  padding: 0 var(--s-3);
+  border: 1px solid rgba(42, 45, 52, 0.2);
+  border-radius: var(--r-sm);
+  background: #fff;
+  color: var(--p-ink);
+  font: 400 15px/1.4 var(--font-text);
+}
+
+.recepcija-polje textarea {
+  padding: var(--s-3);
+  resize: vertical;
+}
+
+.recepcija-polje [aria-invalid='true'] {
+  border: 2px solid color-mix(in oklab, #d92d20 72%, var(--p-ink));
+}
+
+.recepcija-polje__greska {
+  font-weight: 400;
+  color: color-mix(in oklab, #d92d20 75%, var(--p-ink));
+}
+
+.recepcija-forma__dno {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+
+.recepcija-forma__dno .desk-greska {
+  margin: 0;
+}
+
+.recepcija-forma__dugmad {
+  display: flex;
+  gap: var(--s-3);
+}
+
+.recepcija-soba {
+  margin-left: var(--s-2);
+}
+
+.recepcija-soba--spremna {
+  background: color-mix(in oklab, var(--p-accent) 14%, #fff);
+  color: color-mix(in oklab, var(--p-accent) 80%, var(--p-ink));
+}
+
+.recepcija-premestanje td {
+  background: var(--p-bg);
+}
+
+.recepcija-premestanje__red {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.recepcija-premestanje__greska {
+  margin: var(--s-3) 0 0;
+}
+
+.desk-tabela__akcija .desk-dugme + .desk-dugme {
+  margin-left: var(--s-2);
+}

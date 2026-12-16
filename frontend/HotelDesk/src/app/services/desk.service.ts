@@ -59,6 +59,16 @@ export class DeskService {
     return this.http.patch<Rezervacija>(`${API_URL}/rezervacije/${id}/status`, { status });
   }
 
+  slobodneSobe(hotelId: number, datumDolaska: string, datumOdlaska: string, brojGostiju: number): Observable<Soba[]> {
+    return this.http.get<Soba[]>(`${API_URL}/hoteli/${hotelId}/sobe/slobodne`, {
+      params: parametri({ datumDolaska, datumOdlaska, brojGostiju: String(brojGostiju) })
+    });
+  }
+
+  premestiRezervaciju(id: number, sobaId: number): Observable<Rezervacija> {
+    return this.http.patch<Rezervacija>(`${API_URL}/rezervacije/${id}/soba`, { sobaId });
+  }
+
   sobe(hotelId: number, status?: StatusSobe): Observable<Soba[]> {
     return this.http.get<Soba[]>(`${API_URL}/hoteli/${hotelId}/sobe`, { params: parametri({ status }) });
   }
@@ -69,6 +79,10 @@ export class DeskService {
 
   tiketiHotela(hotelId: number, status?: StatusTiketa): Observable<Tiket[]> {
     return this.http.get<Tiket[]>(`${API_URL}/hoteli/${hotelId}/tiketi`, { params: parametri({ status }) });
+  }
+
+  kreirajTiket(tiket: Tiket): Observable<Tiket> {
+    return this.http.post<Tiket>(`${API_URL}/tiketi`, tiket);
   }
 
   dodeljeniTiketi(): Observable<Tiket[]> {

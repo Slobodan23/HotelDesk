@@ -4,13 +4,21 @@
       <h2 id="pregled-h">Recepcija za dan</h2>
       <p>Dolasci i odlasci gostiju za izabrani datum.</p>
     </div>
-    <label class="desk-polje">
-      Datum
-      <input type="date" [value]="datum()" (change)="promeniDatum($any($event.target).value)">
-    </label>
+    <div class="desk-filteri">
+      <label class="desk-polje">
+        Datum
+        <input type="date" [value]="datum()" (change)="promeniDatum($any($event.target).value)">
+      </label>
+      @if (!jeDanas()) {
+        <button type="button" class="desk-dugme" (click)="naDanas()">Danas</button>
+      }
+    </div>
   </div>
   @if (greska()) {
     <p class="desk-greska" role="alert">{{ greska() }}</p>
+  }
+  @if (!jeDanas()) {
+    <p class="recepcija-napomena" role="status">Gledaš {{ datum() < danas ? 'prošli' : 'budući' }} dan. Prijava i odjava gostiju su moguće samo za danas.</p>
   }
   <div class="desk-brojke">
     <div class="desk-brojka"><span class="desk-brojka__vrednost">{{ brojke().dolazaka }}</span><span class="desk-brojka__opis">dolazaka</span></div>
@@ -29,21 +37,56 @@
       <p class="desk-prazno">Nema dolazaka za ovaj dan.</p>
     } @else {
       <table class="desk-tabela">
-        <thead><tr><th>Gost</th><th>Soba</th><th>Boravak</th><th>Plaćanje</th><th>Status</th><th></th></tr></thead>
+        <thead><tr><th>Gost</th><th>Soba</th><th>Boravak</th><th>Plaćanje</th><th>Rezervacija</th><th></th></tr></thead>
         <tbody>
           @for (r of sDolasci.prikazani(); track r.id) {
             <tr>
               <td>{{ r.gostImePrezime }}<span class="desk-tabela__sporedno">{{ r.brojGostiju }} {{ r.brojGostiju === 1 ? 'gost' : 'gosta' }}</span></td>
-              <td>{{ r.brojSobe }}</td>
+              <td>
+                {{ r.brojSobe }}
+                @if (r.status === 'KREIRANA' || r.status === 'POTVRDJENA') {
+                  @let st = stanjeSobe(r);
+                  <span class="desk-oznaka recepcija-soba" [class.recepcija-soba--spremna]="st.spremna">{{ st.naziv }}</span>
+                }
+              </td>
               <td>{{ brojNoci(r.datumDolaska, r.datumOdlaska) }} noći<span class="desk-tabela__sporedno">do {{ r.datumOdlaska }}</span></td>
               <td>{{ r.placanje?.nacinPlacanja === 'KARTICA' ? 'Kartica' : 'Gotovina' }}<span class="desk-tabela__sporedno">{{ r.ukupnaCena }} €</span></td>
               <td><span class="desk-oznaka" [class.desk-oznaka--plava]="r.status === 'PRIJAVLJEN'">{{ r.status ? status[r.status] : '' }}</span></td>
               <td class="desk-tabela__akcija">
-                @if (akcijaDolaska(r); as a) {
+                @if (jeDanas() && akcijaDolaska(r); as a) {
                   <button type="button" class="desk-dugme" [class.desk-dugme--glavno]="a.glavna" [disabled]="radi() === r.id" (click)="izvrsi(r, a)">{{ a.naziv }}</button>
+                }
+                @if (jeDanas() && mozePremestanje(r) && premestanjeId() !== r.id) {
+                  <button type="button" class="desk-dugme" (click)="otvoriPremestanje(r)">Premesti u drugu sobu</button>
                 }
               </td>
             </tr>
+            @if (premestanjeId() === r.id) {
+              <tr class="recepcija-premestanje">
+                <td colspan="6">
+                  <div class="recepcija-premestanje__red">
+                    <span>Premesti {{ r.gostImePrezime }} iz sobe {{ r.brojSobe }} u:</span>
+                    @if (ucitavaPonude()) {
+                      <span class="desk-tabela__sporedno">Tražim slobodne sobe</span>
+                    } @else if (ponude().length === 0) {
+                      <span class="desk-tabela__sporedno">Nema spremne slobodne sobe za {{ r.brojGostiju }} {{ r.brojGostiju < 5 ? 'gosta' : 'gostiju' }} u ovom periodu.</span>
+                    } @else {
+                      <select class="desk-izbor" aria-label="Nova soba" (change)="izabranaSoba.set($any($event.target).value)">
+                        <option value="">Izaberi sobu</option>
+                        @for (s of ponude(); track s.id) {
+                          <option [value]="s.id">{{ s.brojSobe }} · {{ s.tipSobe }} · do {{ s.maxGostiju }} gostiju</option>
+                        }
+                      </select>
+                      <button type="button" class="desk-dugme desk-dugme--glavno" [disabled]="radi() === r.id" (click)="potvrdiPremestanje(r)">Premesti</button>
+                    }
+                    <button type="button" class="desk-dugme" (click)="premestanjeId.set(null)">Otkaži</button>
+                  </div>
+                  @if (greskaPremestanja()) {
+                    <p class="desk-greska recepcija-premestanje__greska" role="alert">{{ greskaPremestanja() }}</p>
+                  }
+                </td>
+              </tr>
+            }
           }
         </tbody>
       </table>
@@ -53,7 +96,7 @@
 </section>
 
 <section class="desk-sekcija" id="odlasci" aria-labelledby="odlasci-h">
-  <div class="desk-sekcija__glava"><h2 id="odlasci-h">Odlasci</h2><p>Odjava zatvara račun i šalje sobu na čišćenje.</p></div>
+  <div class="desk-sekcija__glava"><h2 id="odlasci-h">Odlasci</h2><p>Odjava zatvara račun, a soba prelazi u pripremu i dobija tiket za čišćenje.</p></div>
   <div class="desk-panel">
     @if (ucitavanje()) {
       <p class="desk-prazno">Učitavanje</p>
@@ -73,7 +116,7 @@
               </td>
               <td><span class="desk-oznaka" [class.desk-oznaka--tamna]="r.status === 'ODJAVLJEN'">{{ r.status ? status[r.status] : '' }}</span></td>
               <td class="desk-tabela__akcija">
-                @if (akcijaOdlaska(r); as a) {
+                @if (jeDanas() && akcijaOdlaska(r); as a) {
                   <button type="button" class="desk-dugme desk-dugme--glavno" [disabled]="radi() === r.id" (click)="izvrsi(r, a)">{{ a.naziv }}</button>
                 }
               </td>
@@ -84,4 +127,68 @@
     }
   </div>
   <app-strane [s]="sOdlasci" />
+</section>
+
+<section class="desk-sekcija" id="tiketi" aria-labelledby="tiketi-h">
+  <div class="desk-sekcija__glava">
+    <div><h2 id="tiketi-h">Tiketi</h2><p>Otvoreni tiketi hotela. Menadžer ih dodeljuje čistačima i majstorima.</p></div>
+    <button type="button" class="desk-dugme desk-dugme--glavno" [attr.aria-expanded]="formaTiketa()" aria-controls="novi-tiket" (click)="otvoriTiket()">
+      {{ formaTiketa() ? 'Zatvori formu' : 'Novi tiket' }}
+    </button>
+  </div>
+
+  @if (formaTiketa()) {
+    <form class="desk-panel recepcija-forma" id="novi-tiket" [formGroup]="tiketForma" (ngSubmit)="sacuvajTiket()" novalidate>
+      <div class="recepcija-polje">
+        <label for="t-vrsta">Vrsta</label>
+        <select id="t-vrsta" formControlName="tipTiketa">
+          <option value="PRIJAVA_PROBLEMA">Kvar</option>
+          <option value="ZAHTEV_ZA_CISCENJE">Čišćenje</option>
+        </select>
+      </div>
+      <div class="recepcija-polje">
+        <label for="t-soba">Soba</label>
+        <select id="t-soba" formControlName="sobaId">
+          <option value="">Ceo hotel (bez sobe)</option>
+          @for (s of sobe(); track s.id) {
+            <option [value]="s.id">{{ s.brojSobe }} · {{ s.tipSobe }}</option>
+          }
+        </select>
+      </div>
+      <div class="recepcija-polje recepcija-polje--siroko">
+        <label for="t-opis">Opis</label>
+        <textarea id="t-opis" rows="3" formControlName="sadrzaj" [attr.aria-invalid]="poslatTiket() && tiketForma.controls.sadrzaj.invalid"></textarea>
+        @if (poslatTiket() && tiketForma.controls.sadrzaj.invalid) { <span class="recepcija-polje__greska">Opiši šta treba uraditi.</span> }
+      </div>
+      <div class="recepcija-forma__dno">
+        @if (greskaTiketa()) { <p class="desk-greska" role="alert">{{ greskaTiketa() }}</p> }
+        <div class="recepcija-forma__dugmad">
+          <button type="submit" class="desk-dugme desk-dugme--glavno" [disabled]="cuvaTiket()">{{ cuvaTiket() ? 'Čuvanje' : 'Napravi tiket' }}</button>
+          <button type="button" class="desk-dugme" (click)="otvoriTiket()">Otkaži</button>
+        </div>
+      </div>
+    </form>
+  }
+
+  <div class="desk-panel">
+    @if (otvoreniTiketi().length === 0) {
+      <p class="desk-prazno">Nema otvorenih tiketa.</p>
+    } @else {
+      <table class="desk-tabela">
+        <thead><tr><th>Soba</th><th>Vrsta</th><th>Opis</th><th>Status</th><th>Zaposleni</th></tr></thead>
+        <tbody>
+          @for (t of sTiketi.prikazani(); track t.id) {
+            <tr>
+              <td>{{ t.brojSobe ?? 'Hotel' }}</td>
+              <td>{{ tipTiketa[t.tipTiketa] }}</td>
+              <td>{{ t.sadrzaj }}<span class="desk-tabela__sporedno">{{ t.kreiraoImePrezime }}</span></td>
+              <td><span class="desk-oznaka" [class.desk-oznaka--plava]="t.status === 'U_TOKU'">{{ t.status ? statusTiketa[t.status] : '' }}</span></td>
+              <td>{{ t.dodeljenImePrezime ?? 'Nije dodeljen' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+  <app-strane [s]="sTiketi" />
 </section>
