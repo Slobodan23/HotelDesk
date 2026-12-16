@@ -1,6 +1,7 @@
 package com.hoteldesk.backend.repository;
 
 import com.hoteldesk.backend.model.StatusTiketa;
+import com.hoteldesk.backend.model.TipTiketa;
 import com.hoteldesk.backend.model.Tiket;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -17,4 +18,8 @@ public interface TiketRepository extends JpaRepository<Tiket, Long> {
     List<Tiket> findByKreiraoIdOrderByDatumKreiranjaDesc(Long korisnikId);
 
     List<Tiket> findByDodeljenId(Long zaposleniId);
+
+    boolean existsBySobaIdAndTipTiketaAndStatusNot(Long sobaId, TipTiketa tipTiketa, StatusTiketa status);
+
+    List<Tiket> findBySobaIdAndTipTiketaAndStatusNot(Long sobaId, TipTiketa tipTiketa, StatusTiketa status);
 }

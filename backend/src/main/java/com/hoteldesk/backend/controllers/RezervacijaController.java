@@ -1,5 +1,6 @@
 package com.hoteldesk.backend.controllers;
 
+import com.hoteldesk.backend.DTO.PremestanjeRequest;
 import com.hoteldesk.backend.DTO.RezervacijaDTO;
 import com.hoteldesk.backend.DTO.RezervacijaStatusRequest;
 import com.hoteldesk.backend.model.StatusRezervacije;
@@ -41,6 +42,11 @@ public class RezervacijaController {
     @PatchMapping("/rezervacije/{id}/otkazi")
     public RezervacijaDTO otkazi(@PathVariable Long id) {
         return rezervacijaService.otkazi(id, trenutniKorisnik.getId());
+    }
+
+    @PatchMapping("/rezervacije/{id}/soba")
+    public RezervacijaDTO premesti(@PathVariable Long id, @Valid @RequestBody PremestanjeRequest request) {
+        return rezervacijaService.premesti(id, request.getSobaId(), trenutniKorisnik.getId());
     }
 
     @PatchMapping("/rezervacije/{id}/status")

@@ -9,6 +9,7 @@ import com.hoteldesk.backend.model.*;
 import com.hoteldesk.backend.repository.GostRepository;
 import com.hoteldesk.backend.repository.RezervacijaRepository;
 import com.hoteldesk.backend.repository.SobaRepository;
+import com.hoteldesk.backend.repository.TiketRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,6 +42,8 @@ public class RezervacijaService {
     private final GostRepository gostRepository;
     private final KarticaService karticaService;
     private final HotelService hotelService;
+    private final TiketRepository tiketRepository;
+    private final KorisnikService korisnikService;
 
     public Rezervacija getRezervacija(Long id) {
         return rezervacijaRepository.findById(id)
@@ -170,9 +173,10 @@ public class RezervacijaService {
             throw new BadRequestException("Prijava nije moguca pre datuma dolaska");
         }
         if (noviStatus == PRIJAVLJEN) {
-            if (rezervacija.getSoba().getStatus() == StatusSobe.RADOVI) {
-                throw new ConflictException("Soba je na radovima, gost mora dobiti drugu sobu");
+            if (!LocalDate.now().isBefore(rezervacija.getDatumOdlaska())) {
+                throw new BadRequestException("Boravak je zavrsen, gost ne moze da se prijavi");
             }
+            proveriSpremnost(rezervacija.getSoba());
             rezervacija.getSoba().setStatus(StatusSobe.ZAUZETA);
         }
         if (noviStatus == ODJAVLJEN) {
@@ -181,9 +185,62 @@ public class RezervacijaService {
                 placanje.setPlaceno(true);
                 placanje.setDatumPlacanja(LocalDateTime.now());
             }
-            rezervacija.getSoba().setStatus(StatusSobe.U_PRIPREMI);
+            Soba soba = rezervacija.getSoba();
+            soba.setStatus(StatusSobe.U_PRIPREMI);
+            Tiket tiket = new Tiket();
+            tiket.setHotel(soba.getHotel());
+            tiket.setSoba(soba);
+            tiket.setTipTiketa(TipTiketa.ZAHTEV_ZA_CISCENJE);
+            tiket.setSadrzaj("Ciscenje sobe " + soba.getBrojSobe() + " posle odjave gosta");
+            tiket.setKreirao(korisnikService.getKorisnik(korisnikId));
+            tiketRepository.save(tiket);
         }
         rezervacija.setStatus(noviStatus);
         return RezervacijaDTO.from(rezervacija);
+    }
+
+    @Transactional
+    public RezervacijaDTO premesti(Long id, Long novaSobaId, Long korisnikId) {
+        Rezervacija rezervacija = getRezervacija(id);
+        Soba stara = rezervacija.getSoba();
+        hotelService.proveriZaposlenje(stara.getHotel(), korisnikId);
+        if (rezervacija.getStatus() != KREIRANA && rezervacija.getStatus() != POTVRDJENA) {
+            throw new BadRequestException("Premestiti se moze samo rezervacija pre prijave gosta");
+        }
+        if (stara.getId().equals(novaSobaId)) {
+            throw new BadRequestException("Gost je vec u ovoj sobi");
+        }
+        Soba nova = sobaRepository.zakljucaj(novaSobaId)
+                .orElseThrow(() -> new NotFoundException("Soba nije pronadjena"));
+        if (!nova.getHotel().getId().equals(stara.getHotel().getId())) {
+            throw new BadRequestException("Soba mora biti u istom hotelu");
+        }
+        if (rezervacija.getBrojGostiju() > nova.getTipSobe().getMaxGostiju()) {
+            throw new BadRequestException("Soba " + nova.getBrojSobe() + " prima najvise " + nova.getTipSobe().getMaxGostiju() + " gostiju");
+        }
+        if (nova.getStatus() == StatusSobe.RADOVI) {
+            throw new ConflictException("Soba " + nova.getBrojSobe() + " je na radovima");
+        }
+        if (rezervacijaRepository.postojiPreklapanje(nova.getId(), rezervacija.getDatumDolaska(), rezervacija.getDatumOdlaska())) {
+            throw new ConflictException("Soba " + nova.getBrojSobe() + " je zauzeta u periodu boravka");
+        }
+        rezervacija.setSoba(nova);
+        return RezervacijaDTO.from(rezervacija);
+    }
+
+    private void proveriSpremnost(Soba soba) {
+        String razlog = switch (soba.getStatus()) {
+            case SLOBODNA -> null;
+            case U_PRIPREMI -> "Soba " + soba.getBrojSobe() + " ceka ciscenje";
+            case ZAUZETA -> "Soba " + soba.getBrojSobe() + " je zauzeta";
+            case RADOVI -> "Soba " + soba.getBrojSobe() + " je na radovima";
+        };
+        if (razlog == null && tiketRepository.existsBySobaIdAndTipTiketaAndStatusNot(
+                soba.getId(), TipTiketa.PRIJAVA_PROBLEMA, StatusTiketa.ZATVOREN)) {
+            razlog = "U sobi " + soba.getBrojSobe() + " postoji neotklonjen kvar";
+        }
+        if (razlog != null) {
+            throw new ConflictException(razlog + ", premesti gosta u drugu sobu");
+        }
     }
 }

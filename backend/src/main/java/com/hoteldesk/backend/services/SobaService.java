@@ -7,12 +7,16 @@ import com.hoteldesk.backend.exception.NotFoundException;
 import com.hoteldesk.backend.model.Hotel;
 import com.hoteldesk.backend.model.Soba;
 import com.hoteldesk.backend.model.StatusSobe;
+import com.hoteldesk.backend.model.StatusTiketa;
+import com.hoteldesk.backend.model.TipTiketa;
 import com.hoteldesk.backend.repository.SobaRepository;
+import com.hoteldesk.backend.repository.TiketRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -25,6 +29,7 @@ public class SobaService {
     private final SobaRepository sobaRepository;
     private final HotelService hotelService;
     private final TipSobeService tipSobeService;
+    private final TiketRepository tiketRepository;
 
     public Soba getSoba(Long id) {
         return sobaRepository.findById(id)
@@ -118,6 +123,13 @@ public class SobaService {
             hotelService.proveriUpravljanje(soba.getHotel(), korisnikId);
         } else {
             hotelService.proveriZaposlenje(soba.getHotel(), korisnikId);
+        }
+        if (status == StatusSobe.SLOBODNA && soba.getStatus() == StatusSobe.U_PRIPREMI) {
+            tiketRepository.findBySobaIdAndTipTiketaAndStatusNot(id, TipTiketa.ZAHTEV_ZA_CISCENJE, StatusTiketa.ZATVOREN)
+                    .forEach(t -> {
+                        t.setStatus(StatusTiketa.ZATVOREN);
+                        t.setDatumZatvaranja(LocalDateTime.now());
+                    });
         }
         soba.setStatus(status);
         return SobaDTO.from(soba);
